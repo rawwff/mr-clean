@@ -1,9 +1,8 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo-light.svg" width="320" alt="Mr.Clean — Clean Code first, patterns on demand">
-  </picture>
+  <img src="assets/logo.png" width="220" alt="Mr.Clean">
 </p>
+
+<h1 align="center">Mr.Clean</h1>
 
 <p align="center">
   <em>Clean Code always on. GoF Design Patterns strictly on demand.</em>

@@ -32,6 +32,8 @@
       "Apply Mr.Clean to this code.",
       "Review this diff for Clean Code and over-engineering.",
       "Check if a GoF pattern is actually warranted here."
-    ]
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
   }
 }
