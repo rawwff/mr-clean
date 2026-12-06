@@ -119,31 +119,55 @@ function runCodex(prompt, arm, opts) {
 
 function runAgy(prompt, arm, opts) {
   const instructions = buildArmInstructions(arm);
-  const fullPrompt = instructions
-    ? `<instructions>\n${instructions}\n</instructions>\n\n${prompt}`
-    : prompt;
-  const workDir = mkdtempSync(join(tmpdir(), `mr-clean-agy-${arm}-`));
+  const tmpHome = mkdtempSync(join(tmpdir(), `mr-clean-agy-home-${arm}-`));
+  const workDir = mkdtempSync(join(tmpdir(), `mr-clean-agy-work-${arm}-`));
   try {
-    const args = ['-p', '--output-format', 'json', '--disable-slash-commands'];
+    const geminiDir = join(tmpHome, '.gemini');
+    const configDir = join(geminiDir, 'config');
+    mkdirSync(configDir, { recursive: true });
+
+    const realGeminiDir = join(homedir(), '.gemini');
+    for (const sub of ['antigravity', 'antigravity-cli']) {
+      const src = join(realGeminiDir, sub);
+      if (existsSync(src)) symlinkSync(src, join(geminiDir, sub));
+    }
+    const cfgSrc = join(realGeminiDir, 'config', 'config.json');
+    if (existsSync(cfgSrc)) symlinkSync(cfgSrc, join(configDir, 'config.json'));
+
+    if (instructions) {
+      writeFileSync(join(configDir, 'AGENTS.md'), instructions, 'utf8');
+    }
+
+    const args = [
+      '--output-format', 'json',
+      '--disable-slash-commands',
+      '--print-timeout', '120s',
+      '--effort', opts.reasoning,
+    ];
     if (opts.model) args.push('--model', opts.model);
-    args.push(fullPrompt);
+    args.push('-p', prompt);
+
     const started = Date.now();
     const stdout = execFileSync('agy', args, {
       cwd: workDir,
-      timeout: 120000,
+      env: { ...process.env, HOME: tmpHome },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      timeout: 130000,
       maxBuffer: 10 * 1024 * 1024,
       encoding: 'utf8',
     });
     const durationMs = Date.now() - started;
     const data = JSON.parse(stdout);
+    const usage = data.usage || data.tokenUsage || data.stats || {};
     return {
-      finalText: data.result ?? data.response ?? stdout,
-      inputTokens: data.usage?.input_tokens ?? 0,
-      outputTokens: data.usage?.output_tokens ?? 0,
+      finalText: data.result ?? data.response ?? data.text ?? stdout,
+      inputTokens: usage.input_tokens ?? usage.inputTokens ?? usage.prompt_tokens ?? 0,
+      outputTokens: usage.output_tokens ?? usage.outputTokens ?? usage.completion_tokens ?? 0,
       model: data.model ?? opts.model ?? 'agy-default',
       durationMs,
     };
   } finally {
+    rmSync(tmpHome, { recursive: true, force: true });
     rmSync(workDir, { recursive: true, force: true });
   }
 }

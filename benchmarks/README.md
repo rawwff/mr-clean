@@ -23,10 +23,14 @@ Six controlled single-turn tasks in [`tasks.mjs`](./tasks.mjs):
 # Run unit tests for the deterministic scorer
 node --test benchmarks/score.test.mjs
 
-# Run all 3 arms across all 6 tasks (uses isolated temp CODEX_HOME)
-node benchmarks/run.mjs --runner codex --out benchmarks/results/latest.json
+# Run all 3 arms on Antigravity (Gemini 4 Neon High / Hydrogen Medium)
+node benchmarks/run.mjs --runner agy --model gemini-4-neon-high --reasoning high --out benchmarks/results/agy-gemini-4-neon-high.json
+node benchmarks/run.mjs --runner agy --model gemini-4-hydrogen-medium --reasoning medium --out benchmarks/results/agy-gemini-4-hydrogen-medium.json
 
-# Regenerate Markdown report and SVG chart
+# Run all 3 arms on Codex (isolated temp CODEX_HOME)
+node benchmarks/run.mjs --runner codex --out benchmarks/results/codex-gpt-reserve.json
+
+# Aggregate all model JSONs in benchmarks/results/ into latest.md and assets/benchmark.svg
 node benchmarks/render-chart.mjs
 ```
 

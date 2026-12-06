@@ -40,23 +40,26 @@ export function calculatePrice(subtotal, tier) {
 
 ## Benchmark Results
 
-Measured on 6 controlled single-turn tasks (refactoring, over-engineering trap, boundary/null validation, stdlib date formatting, async `AbortController` timeout, and 5-smell code review) using `codex exec` (`gpt-reserve`, `reasoning: low`) with isolated temporary `CODEX_HOME` per arm:
+Measured across **54 isolated single-turn runs** (3 models × 3 arms × 6 tasks: refactoring, over-engineering trap, boundary/null validation, stdlib date formatting, async `AbortController` timeout, and 5-smell code review):
+
+- **Antigravity (`agy`):** `gemini-4-neon-high` (`effort: high`) and `gemini-4-hydrogen-medium` (`effort: medium`), isolated temp `HOME`
+- **Codex (`codex exec`):** `gpt-reserve` (`effort: low`), isolated temp `CODEX_HOME`
 
 <p align="center">
-  <img src="assets/benchmark.svg" width="760" alt="Mr.Clean 3-arm benchmark results comparing Baseline, Mr.Clean, and Mr.Clean + Ponytail">
+  <img src="assets/benchmark.svg" width="760" alt="Mr.Clean 3-model benchmark results comparing Baseline, Mr.Clean, and Mr.Clean + Ponytail">
 </p>
 
-| Arm | Functional Pass | Quality Score | Avg LOC | Premature Abstractions | Avg Output Tokens | Avg Time |
+| Arm (54 runs total) | Functional Pass | Quality Score | Avg LOC | Premature Abstractions | Avg Output Tokens | Avg Time |
 |---|---:|---:|---:|---:|---:|---:|
-| Baseline (no skill) | 83.3% | 90/100 | 18.8 | 0 | 163 | 6.2s |
-| **Mr.Clean** | **100%** | **98.3/100** | **16.8** | **0** | **165** | 6.4s |
-| **Mr.Clean + Ponytail** | **100%** | **96.7/100** | **16.6** | **0** | **170** | 6.4s |
+| Baseline (no skill) | 94.4% | 96.1/100 | 23.7 | 0 | 1480 | 15.3s |
+| **Mr.Clean** | **100%** | **99.4/100** | 24.1 | **0** | 1935 | 18.4s |
+| **Mr.Clean + Ponytail** | **100%** | **98.3/100** | **20.9** | **0** | 1822 | 17.0s |
 
-- **100% pass rate & 5/5 smells caught** on code review (baseline missed 3 of 5 smells).
-- **Leaner code (`16.8` vs `18.8` LOC)** with **~0 token overhead** (`165` vs `163` output tokens).
-- **Conflict-free with `ponytail`:** combining both keeps 100% pass rate and achieves the lowest average LOC (`16.6`).
+- **100% functional pass rate across all 3 models** (`Mr.Clean` reached **100/100** quality on both `gemini-4-neon-high` and `gemini-4-hydrogen-medium`, and **98.3/100** on `gpt-reserve`).
+- **Zero premature abstractions:** passed every YAGNI trap without inventing unnecessary `Strategy` or `Factory` classes.
+- **Pairs cleanly with `ponytail`:** combining `Mr.Clean + Ponytail` keeps **100% pass rate** and **98.3/100 quality** while cutting average code size to **20.9 LOC** (leaner than Baseline's 23.7 LOC).
 
-Full per-task breakdown and reproduction instructions: [benchmarks/results/latest.md](./benchmarks/results/latest.md) · [benchmarks/README.md](./benchmarks/README.md).
+Per-model tables, per-task breakdowns, and reproduction commands: [benchmarks/results/latest.md](./benchmarks/results/latest.md) · [benchmarks/README.md](./benchmarks/README.md).
 
 ## What's Inside
 
