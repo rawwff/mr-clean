@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement to Mr.Clean rules, references, or benchmarks
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Explain the concrete coding/review pain point (following the rule of three).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Keep token cost in mind — should it live in SKILL.md or references/?
+    validations:
+      required: true

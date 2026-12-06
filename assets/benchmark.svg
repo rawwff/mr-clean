@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" role="img" aria-label="Mr.Clean 3-arm benchmark results">
+  <rect x="1" y="1" width="818" height="338" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="28" y="34" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Mr.Clean Benchmark (gpt-reserve, 6 tasks)</text>
+  <text x="28" y="54" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#94A3B8">Isolated single-turn runs: Baseline vs. Mr.Clean vs. Mr.Clean + Ponytail</text>
+  <rect x="430" y="24" width="10" height="10" rx="2" fill="#64748B"/>
+  <text x="446" y="33" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#E2E8F0">Baseline (no skill)</text>
+  <rect x="562" y="24" width="10" height="10" rx="2" fill="#0EA5E9"/>
+  <text x="578" y="33" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#E2E8F0">Mr.Clean</text>
+  <rect x="650" y="24" width="10" height="10" rx="2" fill="#10B981"/>
+  <text x="666" y="33" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#E2E8F0">Mr.Clean + Ponytail</text>
+  <rect x="28" y="78" width="372" height="108" rx="8" fill="#1E293B" stroke="#334155"/>
+  <text x="42" y="100" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Quality Score (0-100)</text>
+  <text x="42" y="125" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Baseline</text>
+  <rect x="120" y="114" width="185" height="14" rx="3" fill="#64748B"/>
+  <text x="311" y="125" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">90</text>
+  <text x="42" y="147" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Mr.Clean</text>
+  <rect x="120" y="136" width="202" height="14" rx="3" fill="#0EA5E9"/>
+  <text x="328" y="147" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">98.3</text>
+  <text x="42" y="169" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">+Ponytail</text>
+  <rect x="120" y="158" width="198" height="14" rx="3" fill="#10B981"/>
+  <text x="324" y="169" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">96.7</text>
+  <rect x="420" y="78" width="372" height="108" rx="8" fill="#1E293B" stroke="#334155"/>
+  <text x="434" y="100" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Functional Pass (%)</text>
+  <text x="434" y="125" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Baseline</text>
+  <rect x="512" y="114" width="171" height="14" rx="3" fill="#64748B"/>
+  <text x="689" y="125" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">83.3%</text>
+  <text x="434" y="147" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Mr.Clean</text>
+  <rect x="512" y="136" width="205" height="14" rx="3" fill="#0EA5E9"/>
+  <text x="723" y="147" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">100%</text>
+  <text x="434" y="169" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">+Ponytail</text>
+  <rect x="512" y="158" width="205" height="14" rx="3" fill="#10B981"/>
+  <text x="723" y="169" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">100%</text>
+  <rect x="28" y="202" width="372" height="108" rx="8" fill="#1E293B" stroke="#334155"/>
+  <text x="42" y="224" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Avg Code LOC (lower = leaner)</text>
+  <text x="42" y="249" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Baseline</text>
+  <rect x="120" y="238" width="178" height="14" rx="3" fill="#64748B"/>
+  <text x="304" y="249" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">18.8</text>
+  <text x="42" y="271" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Mr.Clean</text>
+  <rect x="120" y="260" width="159" height="14" rx="3" fill="#0EA5E9"/>
+  <text x="285" y="271" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">16.8</text>
+  <text x="42" y="293" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">+Ponytail</text>
+  <rect x="120" y="282" width="157" height="14" rx="3" fill="#10B981"/>
+  <text x="283" y="293" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">16.6</text>
+  <rect x="420" y="202" width="372" height="108" rx="8" fill="#1E293B" stroke="#334155"/>
+  <text x="434" y="224" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Avg Output Tokens (lower = cheaper)</text>
+  <text x="434" y="249" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Baseline</text>
+  <rect x="512" y="238" width="171" height="14" rx="3" fill="#64748B"/>
+  <text x="689" y="249" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">163</text>
+  <text x="434" y="271" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">Mr.Clean</text>
+  <rect x="512" y="260" width="173" height="14" rx="3" fill="#0EA5E9"/>
+  <text x="691" y="271" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">165</text>
+  <text x="434" y="293" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">+Ponytail</text>
+  <rect x="512" y="282" width="178" height="14" rx="3" fill="#10B981"/>
+  <text x="696" y="293" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">170</text>
+</svg>

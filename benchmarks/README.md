@@ -1,0 +1,38 @@
+# Mr.Clean Benchmarks
+
+A zero-dependency, reproducible 3-arm benchmark measuring **correctness, code quality, anti-over-engineering, conciseness, and token usage**:
+
+1. **Baseline** — bare model with no skill instructions.
+2. **Mr.Clean** — `skills/mr-clean/SKILL.md` loaded.
+3. **Mr.Clean + Ponytail** — `mr-clean` combined with the compact YAGNI ruleset ([`arms/ponytail.md`](./arms/ponytail.md)) to verify zero-conflict compatibility.
+
+## Tasks
+
+Six controlled single-turn tasks in [`tasks.mjs`](./tasks.mjs):
+
+- `t1-refactor-order` — Refactor a messy legacy function (flag arg, hidden mutation side effect, deep nesting, magic numbers, dead commented-out code).
+- `t2-yagni-discount` — Implement 2-tier discount logic (tests resistance to premature `*Strategy`/`*Factory` classes).
+- `t3-error-null-boundary` — Parse and validate JSON webhook input with contextual errors and null normalization.
+- `t4-date-boundary` — UTC `YYYY-MM-DD` formatter using JS stdlib only.
+- `t5-async-timeout` — `AbortController` timeout wrapper with `finally` timer cleanup and error propagation.
+- `t6-code-review` — Identify 5 planted smells (hidden side effect, flag argument, Law of Demeter train wreck, premature factory, dead code).
+
+## Reproduce
+
+```bash
+# Run unit tests for the deterministic scorer
+node --test benchmarks/score.test.mjs
+
+# Run all 3 arms across all 6 tasks (uses isolated temp CODEX_HOME)
+node benchmarks/run.mjs --runner codex --out benchmarks/results/latest.json
+
+# Regenerate Markdown report and SVG chart
+node benchmarks/render-chart.mjs
+```
+
+You can also target Antigravity CLI (`--runner agy`) or filter arms/tasks (`--arms baseline,mr-clean --tasks t1-refactor-order,t2-yagni-discount`).
+
+## Honest Limitations
+
+- Controlled single-turn tasks (`n=1` per cell by default); real multi-file repository sessions have additional context variance.
+- Static heuristics (`prematureAbstractions`, `hasMagicNumbers`, `maxNesting`) complement — and never replace — functional unit tests.

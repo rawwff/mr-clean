@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report an issue, rule conflict, or broken manifest in Mr.Clean
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug, unexpected agent behavior, or rule conflict.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Agent / Editor
+      placeholder: "e.g., Claude Code, Codex, Antigravity, Cursor, Windsurf"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "Prompt or diff used, and what happened instead."
+    validations:
+      required: false
