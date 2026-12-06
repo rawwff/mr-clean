@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mr-clean",
+  "description": "Mr.Clean — Clean Code first, GoF Design Patterns only when Clean Code is not enough.",
+  "owner": {
+    "name": "rawwff",
+    "url": "https://github.com/rawwff"
+  },
+  "plugins": [
+    {
+      "name": "mr-clean",
+      "description": "Apply Clean Code on every coding task and GoF Design Patterns strictly through a 3-point gate.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "mr-clean",
+  "version": "1.0.0",
+  "description": "Mr.Clean — Apply Clean Code (Robert C. Martin) always-on and GoF Design Patterns on-demand without over-engineering.",
+  "author": {
+    "name": "rawwff",
+    "url": "https://github.com/rawwff"
+  },
+  "homepage": "https://github.com/rawwff/mr-clean",
+  "repository": "https://github.com/rawwff/mr-clean",
+  "license": "MIT",
+  "keywords": [
+    "clean-code",
+    "design-patterns",
+    "gof",
+    "refactoring",
+    "code-review",
+    "solid"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Mr.Clean",
+    "shortDescription": "Clean Code + on-demand GoF Design Patterns",
+    "longDescription": "Applies Clean Code (naming, small functions, clear boundaries, SOLID, Kent Beck's Simple Design) on every edit and gates GoF Design Patterns behind the rule of three.",
+    "developerName": "rawwff",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "websiteURL": "https://github.com/rawwff/mr-clean",
+    "defaultPrompt": [
+      "Apply Mr.Clean to this code.",
+      "Review this diff for Clean Code and over-engineering.",
+      "Check if a GoF pattern is actually warranted here."
+    ]
+  }
+}

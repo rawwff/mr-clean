@@ -1,0 +1,9 @@
+{
+  "name": "mr-clean",
+  "version": "1.0.0",
+  "description": "Mr.Clean — Apply Clean Code (Robert C. Martin) always-on and GoF Design Patterns on-demand without over-engineering.",
+  "author": {
+    "name": "rawwff",
+    "url": "https://github.com/rawwff"
+  }
+}
