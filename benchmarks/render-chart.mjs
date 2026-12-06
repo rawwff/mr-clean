@@ -120,44 +120,49 @@ const maxLoc = Math.max(...armOrder.map((a) => overall[a].avgLoc), 1);
 const metrics = [
   { title: 'Quality Score (0-100)', getVal: (s) => s.avgQualityScore, max: 100, fmt: (v) => `${v}` },
   { title: 'Functional Pass (%)', getVal: (s) => s.functionalPassRate, max: 100, fmt: (v) => `${v}%` },
-  { title: 'Avg Code LOC (lower = leaner)', getVal: (s) => s.avgLoc, max: maxLoc * 1.18, fmt: (v) => `${v}` },
-  { title: 'Avg Output Tokens (lower = cheaper)', getVal: (s) => s.avgOutputTokens, max: maxTokens * 1.22, fmt: (v) => `${v}` },
+  { title: 'Avg Code LOC (lower = leaner)', getVal: (s) => s.avgLoc, max: Math.ceil(maxLoc * 1.1), fmt: (v) => `${v}` },
+  { title: 'Avg Output Tokens (lower = cheaper)', getVal: (s) => s.avgOutputTokens, max: Math.ceil(maxTokens * 1.1), fmt: (v) => `${v}` },
 ];
 
-const modelShort = datasets.map((d) => `${d.model} (${d.reasoningEffort})`).join(' · ');
+const SANS = '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const modelShort = datasets.map((d) => `${d.model} (${d.reasoningEffort})`).join('  ·  ');
 
 const svgParts = [
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" role="img" aria-label="Mr.Clean 3-model benchmark results">`,
-  `  <rect x="1" y="1" width="818" height="338" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>`,
-  `  <text x="28" y="34" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">Mr.Clean 3-Model Benchmark (${totalRuns} isolated runs)</text>`,
-  `  <text x="28" y="54" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#94A3B8">${modelShort}</text>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 392" width="840" height="392" role="img" aria-label="Mr.Clean 3-model benchmark results">`,
+  `  <rect x="1" y="1" width="838" height="390" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>`,
+  `  <text x="28" y="36" font-family="${SANS}" font-size="18" font-weight="700" fill="#F8FAFC">Mr.Clean 3-Model Benchmark (${totalRuns} isolated runs)</text>`,
+  `  <text x="28" y="58" font-family="${SANS}" font-size="12" fill="#94A3B8">${modelShort}</text>`,
 ];
 
-let lx = 430;
+const legendX = { baseline: 28, 'mr-clean': 220, 'mr-clean+ponytail': 335 };
 for (const arm of armOrder) {
-  svgParts.push(`  <rect x="${lx}" y="24" width="10" height="10" rx="2" fill="${colors[arm]}"/>`);
-  svgParts.push(`  <text x="${lx + 16}" y="33" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#E2E8F0">${labels[arm]}</text>`);
-  lx += arm === 'mr-clean' ? 88 : 132;
+  const lx = legendX[arm];
+  svgParts.push(`  <rect x="${lx}" y="72" width="11" height="11" rx="3" fill="${colors[arm]}"/>`);
+  svgParts.push(`  <text x="${lx + 18}" y="82" font-family="${SANS}" font-size="12" font-weight="500" fill="#E2E8F0">${labels[arm]}</text>`);
 }
+svgParts.push(`  <line x1="28" y1="96" x2="812" y2="96" stroke="#1E293B" stroke-width="1"/>`);
 
 metrics.forEach((m, idx) => {
   const col = idx % 2;
   const row = Math.floor(idx / 2);
-  const bx = 28 + col * 392;
-  const by = 78 + row * 124;
+  const bx = 28 + col * 402;
+  const by = 112 + row * 136;
 
-  svgParts.push(`  <rect x="${bx}" y="${by}" width="372" height="108" rx="8" fill="#1E293B" stroke="#334155"/>`);
-  svgParts.push(`  <text x="${bx + 14}" y="${by + 22}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">${m.title}</text>`);
+  svgParts.push(`  <rect x="${bx}" y="${by}" width="382" height="122" rx="10" fill="#1E293B" stroke="#334155"/>`);
+  svgParts.push(`  <text x="${bx + 16}" y="${by + 25}" font-family="${SANS}" font-size="13" font-weight="600" fill="#F1F5F9">${m.title}</text>`);
 
   armOrder.forEach((arm, aIdx) => {
     const s = overall[arm];
     const val = m.getVal(s);
-    const barY = by + 36 + aIdx * 22;
-    const barMaxW = 195;
+    const barY = by + 42 + aIdx * 24;
+    const barMaxW = 190;
     const barW = Math.max(4, Math.round((val / m.max) * barMaxW));
-    svgParts.push(`  <text x="${bx + 14}" y="${barY + 11}" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#CBD5E1">${arm === 'mr-clean+ponytail' ? '+Ponytail' : arm === 'mr-clean' ? 'Mr.Clean' : 'Baseline'}</text>`);
-    svgParts.push(`  <rect x="${bx + 92}" y="${barY}" width="${barW}" height="14" rx="3" fill="${colors[arm]}"/>`);
-    svgParts.push(`  <text x="${bx + 98 + barW}" y="${barY + 11}" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC">${m.fmt(val)}</text>`);
+    const armLabel = arm === 'mr-clean+ponytail' ? '+Ponytail' : arm === 'mr-clean' ? 'Mr.Clean' : 'Baseline';
+    svgParts.push(`  <text x="${bx + 16}" y="${barY + 11}" font-family="${SANS}" font-size="12" fill="#CBD5E1">${armLabel}</text>`);
+    svgParts.push(`  <rect x="${bx + 104}" y="${barY}" width="${barMaxW}" height="14" rx="4" fill="#0F172A"/>`);
+    svgParts.push(`  <rect x="${bx + 104}" y="${barY}" width="${barW}" height="14" rx="4" fill="${colors[arm]}"/>`);
+    svgParts.push(`  <text x="${bx + 366}" y="${barY + 11}" text-anchor="end" font-family="${MONO}" font-size="12" font-weight="600" fill="#F8FAFC">${m.fmt(val)}</text>`);
   });
 });
 
