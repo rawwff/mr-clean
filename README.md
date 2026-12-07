@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="assets/logo.png" width="220" alt="Mr.Clean">
+  <img src="assets/logo.png" width="220" alt="Mr.Clean — Clean Code and GoF Design Patterns skill for AI coding agents">
 </p>
 
 <h1 align="center">Mr.Clean</h1>
 
 <p align="center">
-  <em>Clean Code always on. GoF Design Patterns strictly on demand.</em>
+  <strong>Open-source Clean Code &amp; GoF Design Patterns skill for AI coding agents</strong><br>
+  <em>Clean Code always on. Design Patterns strictly on demand.</em>
 </p>
 
 <p align="center">
@@ -19,7 +20,20 @@
 
 Most bad code is not missing a design pattern — it is missing a good name and a smaller function. Applying a pattern to messy code just hides the mess behind an interface.
 
-**Mr.Clean** (`mr-clean`) puts *Clean Code* (Robert C. Martin) into every edit and gates *GoF Design Patterns* behind the **rule of three**, with zero lifecycle hooks, zero runtime dependencies, and progressive on-demand loading.
+**Mr.Clean** (`mr-clean`) is a free, MIT-licensed coding skill and ruleset for **Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, and GitHub Copilot**. It applies *Clean Code* (Robert C. Martin) to every edit and gates *GoF Design Patterns* behind the **rule of three**, with zero lifecycle hooks and zero runtime dependencies.
+
+## How Mr.Clean Works
+
+`mr-clean` keeps token overhead low and avoids over-engineering through a three-step workflow:
+
+1. **Clean Code runs on every coding task** — Your agent loads one compact core file ([`skills/mr-clean/SKILL.md`](./skills/mr-clean/SKILL.md), ~6.5 KB) covering intention-revealing names, small functions (with an anti-dogma guard against splitting already-readable code), idiomatic error handling, SOLID, boundaries, async hygiene, F.I.R.S.T. tests, and Boy Scout cleanups limited strictly to lines you already touch.
+2. **GoF Design Patterns wait behind a 3-point Pattern Gate** — Before introducing any design pattern, the agent must confirm all three conditions:
+   - The variation has already happened at least **twice** (rule of three).
+   - Better naming and function extraction did not solve the problem.
+   - It can name the specific design force the pattern resolves.
+
+   If any condition fails, the agent writes direct code using language idioms first (closures, maps, built-in iterators) — no interface for one implementation and no factory for one type.
+3. **Reference files load only when needed** — Larger guides stay out of context until triggered: [`gof-catalog.md`](./skills/mr-clean/references/gof-catalog.md) loads only after the Pattern Gate passes, [`review-checklist.md`](./skills/mr-clean/references/review-checklist.md) loads only during code reviews, and [`examples.md`](./skills/mr-clean/references/examples.md) loads only when refactor examples help. No hooks run on non-coding turns.
 
 ## Before / After
 
