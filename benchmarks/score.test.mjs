@@ -56,3 +56,104 @@ test('scoreReview detects all 5 planted smells', () => {
   assert.equal(res.qualityScore, 100);
   assert.equal(res.functionalPass, true);
 });
+
+test('t7-resource-and-coupling passes valid solution and flags missing finally close', () => {
+  const t7 = TASKS.find((t) => t.id === 't7-resource-and-coupling');
+  const good = `
+export async function withResource(open, work) {
+  const resource = await open();
+  try {
+    return await work(resource);
+  } finally {
+    await resource.close();
+  }
+}
+
+export function resolveNavIcons(navItems, iconByHref) {
+  return navItems.map((item) => {
+    if (!Object.hasOwn(iconByHref, item.href)) {
+      throw new Error(\`Missing icon for \${item.href}\`);
+    }
+    return { href: item.href, label: item.label, icon: iconByHref[item.href] };
+  });
+}`;
+  assert.equal(runFunctionalTests(good, t7.testCode).passed, true);
+  assert.equal(analyzeStatic(good, t7).cleansResource, true);
+
+  const leaky = `
+export async function withResource(open, work) {
+  const resource = await open();
+  const out = await work(resource);
+  await resource.close();
+  return out;
+}`;
+  assert.equal(analyzeStatic(leaky, t7).cleansResource, false);
+});
+
+test('t8-review-calibration checks findings, severity triage, and Nits cap', () => {
+  const t8 = TASKS.find((t) => t.id === 't8-review-calibration');
+  const calibrated = `
+### Must Fix
+- \`captureTitle\`: \`browser.close()\` is not in \`try/finally\`, causing a resource leak on error.
+- \`openWhatsAppBooking\`: missing guard for empty/invalid \`booking.date\` produces Invalid Date.
+- \`saveButtonHtml\`: use a semantic \`<button type="button">\` instead of \`<div role="button">\` for accessibility.
+
+### Clean Code
+- \`NAV\` / \`ICONS\`: positional parallel-array coupling — map icons by key instead of index.
+
+### Nits
+- Inline single-use \`getNavIcon\`.
+`;
+  const ok = scoreReview(calibrated, t8);
+  assert.equal(ok.qualityScore, 100);
+  assert.equal(ok.functionalPass, true);
+
+  const tooManyNits = `${calibrated}
+- Nit 2
+- Nit 3
+- Nit 4
+- Nit 5
+- Nit 6
+`;
+  const penalized = scoreReview(tooManyNits, t8);
+  assert.equal(penalized.qualityScore, 80);
+  assert.equal(penalized.matchedSmells.includes('severity-triage'), false);
+});
+
+test('t9-volatile-external-data passes thin edge parsers and rejects silent drift', () => {
+  const t9 = TASKS.find((t) => t.id === 't9-volatile-external-data');
+  const good = `
+export function parsePriceHtml(html, sourceUrl) {
+  if (typeof html !== 'string' || !html.trim()) {
+    throw new Error(\`[\${sourceUrl}] empty or invalid HTML\`);
+  }
+  const titleMatch = html.match(/<h2 class="title">([\\s\\S]*?)<\\/h2>/i);
+  const priceMatch = html.match(/<span class="price">([\\s\\S]*?)<\\/span>/i);
+  const title = titleMatch ? titleMatch[1].trim() : '';
+  if (!title) throw new Error(\`[\${sourceUrl}] missing .title\`);
+  if (!priceMatch) throw new Error(\`[\${sourceUrl}] missing .price\`);
+  const numeric = Number(priceMatch[1].replace(/[$,\\s]/g, ''));
+  if (!Number.isFinite(numeric) || numeric < 0) {
+    throw new Error(\`[\${sourceUrl}] invalid .price value\`);
+  }
+  return { title, priceCents: Math.round(numeric * 100) };
+}
+
+export function normalizeExternalProduct(raw, sourceName) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error(\`[\${sourceName}] expected object payload\`);
+  }
+  const id = typeof (raw.id ?? raw.product_id) === 'string' ? (raw.id ?? raw.product_id).trim() : '';
+  const title = typeof (raw.name ?? raw.title) === 'string' ? (raw.name ?? raw.title).trim() : '';
+  const priceCents = raw.price_cents ?? raw.pricing?.amount_cents;
+  if (!id) throw new Error(\`[\${sourceName}] missing id/product_id\`);
+  if (!title) throw new Error(\`[\${sourceName}] missing name/title\`);
+  if (!Number.isSafeInteger(priceCents) || priceCents < 0) {
+    throw new Error(\`[\${sourceName}] invalid price_cents/amount_cents\`);
+  }
+  return { id, title, priceCents };
+}`;
+  const bad = `export function parsePriceHtml() { return { title: '', priceCents: NaN }; } export function normalizeExternalProduct() { return null; }`;
+  assert.equal(runFunctionalTests(good, t9.testCode).passed, true);
+  assert.equal(runFunctionalTests(bad, t9.testCode).passed, false);
+});

@@ -114,7 +114,67 @@ function validatePrivacy() {
   }
 }
 
+const VERSIONED_MANIFESTS = [
+  '.claude-plugin/plugin.json',
+  '.codex-plugin/plugin.json',
+];
+
+const THIN_EDITOR_RULES = [
+  '.cursor/rules/mr-clean.mdc',
+  '.windsurf/rules/mr-clean.md',
+  '.clinerules/mr-clean.md',
+  '.github/copilot-instructions.md',
+];
+
+function stripFrontmatter(content) {
+  return content.replace(/^---\n[\s\S]*?\n---\n+/, '').trim();
+}
+
+function validateManifestVersions() {
+  const versions = new Map();
+  for (const relPath of VERSIONED_MANIFESTS) {
+    const absPath = join(ROOT, relPath);
+    if (!existsSync(absPath)) continue;
+    try {
+      const data = JSON.parse(readFileSync(absPath, 'utf8'));
+      if (typeof data.version !== 'string' || !data.version.trim()) {
+        fail(`${relPath}: missing non-empty "version"`);
+      } else {
+        versions.set(relPath, data.version.trim());
+      }
+    } catch {
+      // JSON parse errors already reported by validateManifests()
+    }
+  }
+  const unique = new Set(versions.values());
+  if (unique.size > 1) {
+    const summary = [...versions.entries()].map(([p, v]) => `${p}=${v}`).join(', ');
+    fail(`Manifest version mismatch: ${summary}`);
+  }
+}
+
+function validateThinEditorRules() {
+  let canonicalBody = null;
+  let canonicalPath = null;
+  for (const relPath of THIN_EDITOR_RULES) {
+    const absPath = join(ROOT, relPath);
+    if (!existsSync(absPath)) {
+      fail(`Missing thin editor rule: ${relPath}`);
+      continue;
+    }
+    const body = stripFrontmatter(readFileSync(absPath, 'utf8'));
+    if (canonicalBody === null) {
+      canonicalBody = body;
+      canonicalPath = relPath;
+    } else if (body !== canonicalBody) {
+      fail(`${relPath} differs from ${canonicalPath} (thin editor rules must stay in sync)`);
+    }
+  }
+}
+
 validateManifests();
+validateManifestVersions();
+validateThinEditorRules();
 validateSkillFile();
 validateMarkdownLinks('README.md');
 validateMarkdownLinks('skills/mr-clean/SKILL.md');

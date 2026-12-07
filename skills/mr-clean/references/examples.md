@@ -81,3 +81,24 @@ function parsePort(raw: string): number {
   return port;
 }
 ```
+
+## 6. Volatile External Data → Thin Edge Parser
+
+```ts
+// Before: fragile raw external fields & selectors leaked into business logic
+function renderDeal(raw: any) {
+  const cents = raw.data?.attributes?.price_cents; // silently NaN if API drifts
+  return `${raw.data.attributes.name}: $${(cents / 100).toFixed(2)}`;
+}
+
+// After: one thin boundary parser (no ScraperFactory for 1 source)
+function parseDeal(raw: unknown, source: string) {
+  const attrs = (raw as any)?.data?.attributes;
+  const title = typeof attrs?.name === 'string' ? attrs.name.trim() : '';
+  const cents = attrs?.price_cents;
+  if (!title || !Number.isSafeInteger(cents) || cents < 0) {
+    throw new Error(`[${source}] schema drift: expected name + non-negative integer price_cents`);
+  }
+  return { title, priceCents: cents };
+}
+```

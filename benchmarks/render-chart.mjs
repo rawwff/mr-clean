@@ -58,7 +58,7 @@ const mdLines = [
   '',
   `- **Updated:** ${new Date().toISOString().slice(0, 10)}`,
   `- **Models (${datasets.length}):** ${modelListText}`,
-  `- **Total Runs:** ${totalRuns} (${datasets.length} models × 3 arms × 6 controlled tasks, isolated config/home per arm)`,
+  `- **Total Runs:** ${totalRuns} (${datasets.length} models × 3 arms × ${datasets[0]?.taskCount ?? 0} controlled tasks, isolated config/home per arm)`,
   '',
   '## Overall Summary (All Models Combined)',
   '',

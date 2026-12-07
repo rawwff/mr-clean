@@ -9,6 +9,7 @@ import { TASKS } from './tasks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL_MD = readFileSync(join(ROOT, 'skills/mr-clean/SKILL.md'), 'utf8');
+const REVIEW_CHECKLIST_MD = readFileSync(join(ROOT, 'skills/mr-clean/references/review-checklist.md'), 'utf8');
 const PONYTAIL_MD = readFileSync(join(ROOT, 'benchmarks/arms/ponytail.md'), 'utf8');
 
 function parseArgs(argv) {
@@ -36,9 +37,10 @@ function stripFrontmatter(md) {
   return md.replace(/^---\n[\s\S]*?\n---\n+/, '').trim();
 }
 
-function buildArmInstructions(arm) {
+function buildArmInstructions(arm, task) {
   if (arm === 'baseline') return null;
-  const mrClean = stripFrontmatter(SKILL_MD);
+  const reviewRef = task?.kind === 'review' ? `\n\n---\n\n${REVIEW_CHECKLIST_MD.trim()}` : '';
+  const mrClean = `${stripFrontmatter(SKILL_MD)}${reviewRef}`;
   if (arm === 'mr-clean') return mrClean;
   if (arm === 'mr-clean+ponytail') {
     return `${PONYTAIL_MD.trim()}\n\n---\n\n${mrClean}`;
@@ -74,14 +76,14 @@ function parseCodexJsonl(stdout) {
   return { finalText, inputTokens, outputTokens, model };
 }
 
-function runCodex(prompt, arm, opts) {
+function runCodex(prompt, arm, opts, task) {
   const codexHome = mkdtempSync(join(tmpdir(), `mr-clean-codex-${arm}-`));
   const workDir = mkdtempSync(join(tmpdir(), `mr-clean-work-${arm}-`));
   try {
     const realCodexDir = join(homedir(), '.codex');
     const authSrc = join(realCodexDir, 'auth.json');
     if (existsSync(authSrc)) symlinkSync(authSrc, join(codexHome, 'auth.json'));
-    const instructions = buildArmInstructions(arm);
+    const instructions = buildArmInstructions(arm, task);
     if (instructions) {
       writeFileSync(join(codexHome, 'AGENTS.md'), instructions, 'utf8');
     }
@@ -117,8 +119,8 @@ function runCodex(prompt, arm, opts) {
   }
 }
 
-function runAgy(prompt, arm, opts) {
-  const instructions = buildArmInstructions(arm);
+function runAgy(prompt, arm, opts, task) {
+  const instructions = buildArmInstructions(arm, task);
   const tmpHome = mkdtempSync(join(tmpdir(), `mr-clean-agy-home-${arm}-`));
   const workDir = mkdtempSync(join(tmpdir(), `mr-clean-agy-work-${arm}-`));
   try {
@@ -220,7 +222,7 @@ for (const arm of opts.arms) {
   const armResults = [];
   for (const task of selectedTasks) {
     process.stdout.write(`Running [${arm}] ${task.id}... `);
-    const res = runFn(task.prompt, arm, opts);
+    const res = runFn(task.prompt, arm, opts, task);
     const scored = scoreTaskResult(task, res.finalText, res);
     armResults.push(scored);
     console.log(

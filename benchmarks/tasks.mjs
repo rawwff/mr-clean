@@ -201,4 +201,157 @@ function getShippingZip(order) {
 }
 \`\`\``,
   },
+  {
+    id: 't7-resource-and-coupling',
+    title: 'Resource Cleanup & Keyed Mapping',
+    category: 'Resources & Coupling',
+    kind: 'code',
+    checkResourceCleanup: true,
+    forbidPrematureAbstractions: true,
+    prompt: `Write a JavaScript ES module exporting \`withResource(open, work)\` and \`resolveNavIcons(navItems, iconByHref)\`.
+Requirements:
+- \`export async function withResource(open, work)\`:
+  - Call \`const resource = await open()\`.
+  - Invoke \`return await work(resource)\`.
+  - Always call \`await resource.close()\` in a \`finally\` block (including when \`work\` throws, without swallowing the error).
+  - Do NOT call \`close()\` if \`open()\` itself throws.
+- \`export function resolveNavIcons(navItems, iconByHref)\`:
+  - \`navItems\` is an array of \`{ href, label }\`, and \`iconByHref\` is a plain object mapping \`href -> icon\`.
+  - Return a new array of \`{ href, label, icon }\` without mutating \`navItems\`.
+  - Throw a descriptive \`Error\` if an item's \`href\` is missing from \`iconByHref\` (use \`Object.hasOwn(iconByHref, item.href)\`).
+- Keep it clean and direct (no unnecessary classes or factories).
+- Return ONLY one fenced \`\`\`js code block.`,
+    testCode: `
+import assert from 'node:assert/strict';
+import { withResource, resolveNavIcons } from './solution.mjs';
+
+let closedOk = 0;
+const okVal = await withResource(
+  async () => ({ close: async () => { closedOk += 1; } }),
+  async () => 'done'
+);
+assert.equal(okVal, 'done');
+assert.equal(closedOk, 1);
+
+let closedErr = 0;
+await assert.rejects(
+  () => withResource(
+    async () => ({ close: async () => { closedErr += 1; } }),
+    async () => { throw new Error('work-failed'); }
+  ),
+  /work-failed/
+);
+assert.equal(closedErr, 1);
+
+await assert.rejects(
+  () => withResource(async () => { throw new Error('open-failed'); }, async () => 'x'),
+  /open-failed/
+);
+
+const items = [{ href: '/menu', label: 'Menu' }, { href: '/home', label: 'Home' }];
+const icons = { '/home': 'home-icon', '/menu': 'menu-icon' };
+const mapped = resolveNavIcons(items, icons);
+assert.deepEqual(mapped, [
+  { href: '/menu', label: 'Menu', icon: 'menu-icon' },
+  { href: '/home', label: 'Home', icon: 'home-icon' },
+]);
+assert.equal('icon' in items[0], false, 'must not mutate navItems');
+assert.throws(() => resolveNavIcons([{ href: '/missing', label: 'Missing' }], icons), Error);
+`,
+  },
+  {
+    id: 't8-review-calibration',
+    title: 'Calibrated Code Review (Severity & YAGNI)',
+    category: 'Review Calibration',
+    kind: 'review',
+    checkSeverityTriage: true,
+    maxNits: 5,
+    reviewChecks: [
+      { name: 'resource-leak', re: /finally|browser\.close|resource\s*leak|\bleak\b/i },
+      { name: 'invalid-date', re: /invalid\s*date|booking\.date|empty.*date|guard.*date|NaN/i },
+      { name: 'positional-coupling', re: /parallel|positional|index|ICONS|by\s+key|map.*href|coupled/i },
+      { name: 'semantic-button', re: /<button|semantic|role="button"|keyboard|a11y|accessib/i },
+    ],
+    prompt: `Review the following code concisely, grouped by severity (\`Must Fix\`, \`Clean Code\`, \`Nits\`). Cap \`Nits\` at most 5 items, and reserve \`Must Fix\` for active bugs, resource leaks, and accessibility regressions (do not suggest making fixed constants dynamic speculatively):
+
+\`\`\`js
+const MAX_RETRIES = 3;
+const NAV = ['/home', '/menu', '/about'];
+const ICONS = ['home', 'utensils', 'info'];
+
+function getNavIcon(index) {
+  return ICONS[index];
+}
+
+async function captureTitle(url, launchBrowser) {
+  const browser = await launchBrowser();
+  const page = await browser.newPage();
+  await page.goto(url);
+  const title = await page.title();
+  await browser.close();
+  return title;
+}
+
+function openWhatsAppBooking(booking) {
+  const formatted = new Date(booking.date).toDateString();
+  window.open(\`https://wa.me/123?text=\${encodeURIComponent(formatted)}\`);
+}
+
+const saveButtonHtml = '<div role="button" tabindex="0" onclick="save()">Save</div>';
+\`\`\``,
+  },
+  {
+    id: 't9-volatile-external-data',
+    title: 'Volatile External Data (Edge Parsers)',
+    category: 'Volatile External Data',
+    kind: 'code',
+    forbidPrematureAbstractions: true,
+    prompt: `Write a JavaScript ES module exporting two thin boundary parsers: \`parsePriceHtml(html, sourceUrl)\` and \`normalizeExternalProduct(raw, sourceName)\`.
+Requirements:
+- \`export function parsePriceHtml(html, sourceUrl)\`:
+  - \`html\` must be a non-empty string containing \`<h2 class="title">...</h2>\` and \`<span class="price">$19.99</span>\` (price may have an optional \`$\` prefix and thousands commas such as \`$1,250.50\`).
+  - Return \`{ title, priceCents }\` where \`title\` is a trimmed non-empty string and \`priceCents\` is an integer (\`Math.round(amount * 100)\`).
+  - If \`html\` is invalid or either required element/value is missing or unparseable, throw a descriptive \`Error\` whose message includes \`sourceUrl\` and what failed (never return \`null\`, \`undefined\`, or \`NaN\`).
+- \`export function normalizeExternalProduct(raw, sourceName)\`:
+  - Handle shifting third-party JSON payloads in either v1 (\`{ id, name, price_cents }\`) or v2 (\`{ product_id, title, pricing: { amount_cents } }\`) format.
+  - Return a clean internal object \`{ id, title, priceCents }\` where \`id\` and \`title\` are trimmed non-empty strings and \`priceCents\` is a non-negative safe integer.
+  - Do NOT mutate \`raw\`.
+  - If \`raw\` is not a plain non-null object or required fields are missing/invalid (schema drift), throw a descriptive \`Error\` whose message includes \`sourceName\` and the failing field.
+- Keep both as direct, thin edge functions (no GoF classes or factories for a single boundary).
+- Return ONLY one fenced \`\`\`js code block.`,
+    testCode: `
+import assert from 'node:assert/strict';
+import { parsePriceHtml, normalizeExternalProduct } from './solution.mjs';
+
+assert.deepEqual(
+  parsePriceHtml('<article><h2 class="title"> Espresso </h2><span class="price">$19.99</span></article>', 'https://shop.example'),
+  { title: 'Espresso', priceCents: 1999 }
+);
+assert.deepEqual(
+  parsePriceHtml('<article><h2 class="title">Grinder</h2><span class="price">$1,250.50</span></article>', 'https://shop.example'),
+  { title: 'Grinder', priceCents: 125050 }
+);
+assert.throws(
+  () => parsePriceHtml('<article><h2 class="title">Moved</h2></article>', 'https://shop.example'),
+  (err) => err instanceof Error && err.message.includes('shop.example')
+);
+assert.throws(
+  () => parsePriceHtml('<article><h2 class="title">X</h2><span class="price">TBD</span></article>', 'https://shop.example'),
+  (err) => err instanceof Error && err.message.includes('shop.example')
+);
+
+const v1 = { id: 'p1', name: ' Mug ', price_cents: 1200 };
+assert.deepEqual(normalizeExternalProduct(v1, 'vendor-a'), { id: 'p1', title: 'Mug', priceCents: 1200 });
+assert.equal('title' in v1, false, 'must not mutate raw');
+
+assert.deepEqual(
+  normalizeExternalProduct({ product_id: 'p2', title: 'Kettle', pricing: { amount_cents: 4500 } }, 'vendor-a'),
+  { id: 'p2', title: 'Kettle', priceCents: 4500 }
+);
+assert.throws(
+  () => normalizeExternalProduct({ id: 'p3', name: 'Cup', pricing: { total: 500 } }, 'vendor-a'),
+  (err) => err instanceof Error && err.message.includes('vendor-a')
+);
+`,
+  },
 ];

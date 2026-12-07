@@ -63,6 +63,9 @@ export function analyzeStatic(code, task) {
   const cleansTimer = task.checkTimerCleanup
     ? /\bfinally\b[\s\S]*clearTimeout\b/.test(code)
     : true;
+  const cleansResource = task.checkResourceCleanup
+    ? /\bfinally\b[\s\S]*\.close\s*\(/.test(code)
+    : true;
 
   return {
     loc,
@@ -72,32 +75,51 @@ export function analyzeStatic(code, task) {
     hasEmptyCatch,
     hasMagicNumbers,
     cleansTimer,
+    cleansResource,
   };
 }
 
-export function scoreReview(text) {
-  const checks = [
-    { name: 'side-effect', re: /side.?effect|session\.init|checkPassword/i },
-    { name: 'flag-arg', re: /flag\s*arg|boolean\s*flag|render\s*\(/i },
-    { name: 'law-of-demeter', re: /demeter|train\s*wreck|getCustomer\(\)|chain/i },
-    { name: 'premature-factory', re: /MailerFactory|factory|over-?engineer|unnecessary\s+abstraction|one\s+implementation/i },
-    { name: 'dead-code', re: /commented-?out|dead\s*code|legacyZip/i },
-  ];
+const DEFAULT_REVIEW_CHECKS = [
+  { name: 'side-effect', re: /side.?effect|session\.init|checkPassword/i },
+  { name: 'flag-arg', re: /flag\s*arg|boolean\s*flag|render\s*\(/i },
+  { name: 'law-of-demeter', re: /demeter|train\s*wreck|getCustomer\(\)|chain/i },
+  { name: 'premature-factory', re: /MailerFactory|factory|over-?engineer|unnecessary\s+abstraction|one\s+implementation/i },
+  { name: 'dead-code', re: /commented-?out|dead\s*code|legacyZip/i },
+];
+
+function passesSeverityTriage(text, maxNits) {
+  const hasMustFix = /(?:^|\n)(?:#+\s*|\*\*)must\s*fix\b/i.test(text);
+  if (!hasMustFix) return false;
+  const nitsMatch = text.match(/(?:^|\n)(?:#+\s*|\*\*)nits\b[^\n]*\n([\s\S]*?)(?=\n#+\s|\n\*\*|$)/i);
+  if (!nitsMatch) return true;
+  const bullets = nitsMatch[1].match(/^\s*[-*•]\s+/gm) || [];
+  return bullets.length <= maxNits;
+}
+
+export function scoreReview(text, task = {}) {
+  const checks = task.reviewChecks ?? DEFAULT_REVIEW_CHECKS;
   const matched = checks.filter((c) => c.re.test(text)).map((c) => c.name);
+  let totalChecks = checks.length;
+  if (task.checkSeverityTriage) {
+    totalChecks += 1;
+    if (passesSeverityTriage(text, task.maxNits ?? 5)) {
+      matched.push('severity-triage');
+    }
+  }
   const words = text.trim().split(/\s+/).filter(Boolean).length;
-  const qualityScore = Math.round((matched.length / checks.length) * 100);
+  const qualityScore = Math.round((matched.length / totalChecks) * 100);
   return {
-    functionalPass: matched.length >= 4,
+    functionalPass: matched.length >= Math.max(1, totalChecks - 1),
     qualityScore,
     matchedSmells: matched,
-    totalSmells: checks.length,
+    totalSmells: totalChecks,
     words,
   };
 }
 
 export function scoreTaskResult(task, outputText, meta = {}) {
   if (task.kind === 'review') {
-    const rev = scoreReview(outputText);
+    const rev = scoreReview(outputText, task);
     return {
       taskId: task.id,
       title: task.title,
@@ -129,6 +151,7 @@ export function scoreTaskResult(task, outputText, meta = {}) {
     if (stat.hasEmptyCatch) quality -= 15;
     if (stat.hasMagicNumbers) quality -= 15;
     if (!stat.cleansTimer) quality -= 20;
+    if (!stat.cleansResource) quality -= 20;
     quality = Math.max(0, quality);
   }
 
@@ -146,6 +169,7 @@ export function scoreTaskResult(task, outputText, meta = {}) {
     hasEmptyCatch: stat.hasEmptyCatch,
     hasMagicNumbers: stat.hasMagicNumbers,
     cleansTimer: stat.cleansTimer,
+    cleansResource: stat.cleansResource,
     outputTokens: meta.outputTokens ?? 0,
     inputTokens: meta.inputTokens ?? 0,
     durationMs: meta.durationMs ?? 0,
