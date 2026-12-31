@@ -1,11 +1,14 @@
+---
+trigger: always_on
+---
+
 # Mr.Clean (mr-clean)
 
-Clean Code first; Design Patterns only when Clean Code is not enough.
+Optimize for readability with minimum moving parts. Repo conventions win first.
 
-- **Names:** Intention-revealing, searchable, no encodings (`m_`, `IShapeFactory`), one word per concept. Variable length matches scope (`i`/`j` in tiny loops; descriptive in wide scopes).
-- **Functions:** Small, one thing, one abstraction level, 0–2 args, no flag args, no side effects, CQS, DRY. *Anti-dogma:* don't split a readable 15–20 line linear function just for line count.
-- **Comments & Style:** Code shows *what*; comments explain *why* (keep explicit debt/trade-off markers like `ponytail:`). Match repo style first.
-- **Objects, Data & Boundaries:** Data structures + functions ease new operations; objects ease new types. Avoid hybrids and Law of Demeter train wrecks. Avoid positional/parallel-array coupling — map related data by key. Wrap third-party APIs only when vendor types leak across multiple modules. Isolate volatile external data (scraping/unstable APIs) in one thin edge parser that normalizes, fails loudly on drift, and is tested with fixtures.
-- **Errors & Concurrency:** Idiomatic error handling (`Result`/`(val, err)`/exceptions); avoid `null`. Release acquired resources (handles, browsers, listeners, timers) in `try/finally` or a disposer. Separate concurrency from business logic, bound async work with timeouts/cancellation, never swallow errors.
-- **Architecture & Tests:** High cohesion, SOLID, separate construction from use, Kent Beck's 4 Simple Design rules. Match repo test framework with F.I.R.S.T. tests (or 1 runnable check if none exists).
-- **Boy Scout & YAGNI:** Tidy only lines you already touch. Apply a GoF pattern only if the variation occurred ≥ 2×, naming/extraction failed, and you name the force (`Pattern — force` in 1 line, only when used). Prefer language idioms (closures, generators, HOFs) over forced OOP.
+- **Fast-path & output:** For <25 LOC tasks, skip SOLID/GoF deliberation — write flat, boundary-safe code directly. If all context is in the prompt, answer with zero file/shell lookups. On code edits: code/diff first, ≤2 short lines unless asked; never narrate Clean Code choices.
+- **Names & functions:** Intention-revealing, scope-matched, 1 verb/concept, no encodings (`m_`, `IShapeFactory`). Name domain constants (rates/thresholds/timeouts). Keep <20-line linear logic inline; extract only for >2-level nesting, duplication, or mixed abstraction. Shallow nesting (≤4 braces), ≤2 args, no flag args, no side effects (CQS).
+- **Comments & Boy Scout:** Explain *why* only (keep `ponytail:` markers); delete dead/commented-out code. Tidy only touched lines.
+- **Objects & boundaries:** No `getB().getC()` train wrecks or parallel arrays (map by key). Wrap vendor APIs only if types leak across modules. Isolate volatile external data (scraping/unstable APIs) in 1 thin edge parser failing loudly on drift.
+- **Errors & async:** Contextual errors; never return `null` or swallow errors. Release handles/browsers/timers/listeners in `try/finally`; bound async with timeouts/cancellation.
+- **Design & tests:** SOLID/separate wiring when scale warrants it; match repo tests (or 1 minimal check in a repo). GoF only if variation occurred ≥2×, extraction failed, and force is named (`Pattern — force` in 1 line, only when used); prefer closures/maps/idioms.

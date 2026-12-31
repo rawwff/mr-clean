@@ -157,3 +157,32 @@ export function normalizeExternalProduct(raw, sourceName) {
   assert.equal(runFunctionalTests(good, t9.testCode).passed, true);
   assert.equal(runFunctionalTests(bad, t9.testCode).passed, false);
 });
+
+test('t10-realistic-bugfix verifies cleanup, validation, and dead code removal', () => {
+  const t10 = TASKS.find((t) => t.id === 't10-realistic-bugfix');
+  const good = `
+const QUERY_TIMEOUT_MS = 5000;
+
+export async function fetchUserProfile(openDb, userId) {
+  if (typeof userId !== 'string' || !userId.trim()) {
+    throw new Error('fetchUserProfile: userId must be a non-empty string');
+  }
+  const db = await openDb();
+  try {
+    return await db.findUser(userId.trim(), { timeoutMs: QUERY_TIMEOUT_MS });
+  } finally {
+    await db.close();
+  }
+}`;
+  const leaky = `
+export async function fetchUserProfile(openDb, userId) {
+  const db = await openDb();
+  const res = await db.findUser(userId, { timeoutMs: 5000 });
+  await db.close();
+  return res;
+}`;
+  assert.equal(runFunctionalTests(good, t10.testCode).passed, true);
+  assert.equal(analyzeStatic(good, t10).cleansResource, true);
+  assert.equal(runFunctionalTests(leaky, t10.testCode).passed, false);
+  assert.equal(analyzeStatic(leaky, t10).cleansResource, false);
+});

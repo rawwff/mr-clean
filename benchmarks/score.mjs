@@ -134,6 +134,7 @@ export function scoreTaskResult(task, outputText, meta = {}) {
       words: rev.words,
       outputTokens: meta.outputTokens ?? 0,
       inputTokens: meta.inputTokens ?? 0,
+      totalTokens: (meta.inputTokens ?? 0) + (meta.outputTokens ?? 0),
       durationMs: meta.durationMs ?? 0,
       error: null,
     };
@@ -172,6 +173,7 @@ export function scoreTaskResult(task, outputText, meta = {}) {
     cleansResource: stat.cleansResource,
     outputTokens: meta.outputTokens ?? 0,
     inputTokens: meta.inputTokens ?? 0,
+    totalTokens: (meta.inputTokens ?? 0) + (meta.outputTokens ?? 0),
     durationMs: meta.durationMs ?? 0,
     error: testResult.error,
   };

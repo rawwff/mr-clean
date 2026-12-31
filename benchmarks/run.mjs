@@ -11,11 +11,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL_MD = readFileSync(join(ROOT, 'skills/mr-clean/SKILL.md'), 'utf8');
 const REVIEW_CHECKLIST_MD = readFileSync(join(ROOT, 'skills/mr-clean/references/review-checklist.md'), 'utf8');
 const PONYTAIL_MD = readFileSync(join(ROOT, 'benchmarks/arms/ponytail.md'), 'utf8');
+const MR_CLEAN_OVERLAY_MD = readFileSync(join(ROOT, 'benchmarks/arms/mr-clean-overlay.md'), 'utf8');
 
 function parseArgs(argv) {
   const opts = {
     runner: 'codex',
-    arms: ['baseline', 'mr-clean', 'mr-clean+ponytail'],
+    arms: ['baseline', 'ponytail', 'mr-clean', 'mr-clean+ponytail', 'mr-clean-overlay+ponytail'],
     tasks: 'all',
     model: null,
     reasoning: 'low',
@@ -39,7 +40,11 @@ function stripFrontmatter(md) {
 
 function buildArmInstructions(arm, task) {
   if (arm === 'baseline') return null;
+  if (arm === 'ponytail') return PONYTAIL_MD.trim();
   const reviewRef = task?.kind === 'review' ? `\n\n---\n\n${REVIEW_CHECKLIST_MD.trim()}` : '';
+  if (arm === 'mr-clean-overlay+ponytail') {
+    return `${PONYTAIL_MD.trim()}\n\n---\n\n${MR_CLEAN_OVERLAY_MD.trim()}${reviewRef}`;
+  }
   const mrClean = `${stripFrontmatter(SKILL_MD)}${reviewRef}`;
   if (arm === 'mr-clean') return mrClean;
   if (arm === 'mr-clean+ponytail') {
@@ -202,7 +207,9 @@ function aggregateArm(results) {
     avgLoc: avg(codeResults, (r) => r.loc),
     avgMaxNesting: avg(codeResults, (r) => r.maxNesting),
     totalPrematureAbstractions: codeResults.reduce((s, r) => s + (r.prematureAbstractions ?? 0), 0),
-    avgOutputTokens: Math.round(avg(results, (r) => r.outputTokens)),
+    avgInputTokens: Math.round(avg(results, (r) => r.inputTokens ?? 0)),
+    avgOutputTokens: Math.round(avg(results, (r) => r.outputTokens ?? 0)),
+    avgTotalTokens: Math.round(avg(results, (r) => r.totalTokens ?? (r.inputTokens ?? 0) + (r.outputTokens ?? 0))),
     avgDurationMs: Math.round(avg(results, (r) => r.durationMs)),
   };
 }
@@ -226,7 +233,7 @@ for (const arm of opts.arms) {
     const scored = scoreTaskResult(task, res.finalText, res);
     armResults.push(scored);
     console.log(
-      `pass=${scored.functionalPass} quality=${scored.qualityScore} loc=${scored.loc} outTok=${scored.outputTokens} (${Math.round(scored.durationMs / 1000)}s)`
+      `pass=${scored.functionalPass} quality=${scored.qualityScore} loc=${scored.loc} inTok=${scored.inputTokens} outTok=${scored.outputTokens} totTok=${scored.totalTokens} (${Math.round(scored.durationMs / 1000)}s)`
     );
   }
   armsOutput[arm] = {

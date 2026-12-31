@@ -4,7 +4,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SKILL_BUDGET_BYTES = 7500;
+const SKILL_BUDGET_BYTES = 2600;
+const REVIEW_CHECKLIST_BUDGET_BYTES = 1500;
+const OVERLAY_BUDGET_BYTES = 700;
 
 const MANIFESTS = [
   'plugin.json',
@@ -66,6 +68,18 @@ function validateSkillFile() {
   }
   if (!/^description:\s+/m.test(match[1])) {
     fail('skills/mr-clean/SKILL.md frontmatter missing "description"');
+  }
+}
+
+function validateFileBudget(relPath, maxBytes) {
+  const absPath = join(ROOT, relPath);
+  if (!existsSync(absPath)) {
+    fail(`Missing ${relPath}`);
+    return;
+  }
+  const sizeBytes = Buffer.byteLength(readFileSync(absPath, 'utf8'), 'utf8');
+  if (sizeBytes > maxBytes) {
+    fail(`${relPath} exceeds ${maxBytes} bytes (${sizeBytes})`);
   }
 }
 
@@ -176,6 +190,8 @@ validateManifests();
 validateManifestVersions();
 validateThinEditorRules();
 validateSkillFile();
+validateFileBudget('skills/mr-clean/references/review-checklist.md', REVIEW_CHECKLIST_BUDGET_BYTES);
+validateFileBudget('benchmarks/arms/mr-clean-overlay.md', OVERLAY_BUDGET_BYTES);
 validateMarkdownLinks('README.md');
 validateMarkdownLinks('skills/mr-clean/SKILL.md');
 validatePrivacy();

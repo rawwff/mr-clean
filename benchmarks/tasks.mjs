@@ -354,4 +354,71 @@ assert.throws(
 );
 `,
   },
+  {
+    id: 't10-realistic-bugfix',
+    title: 'Realistic Bugfix (Unconstrained Prose)',
+    category: 'Real-World Conciseness',
+    kind: 'code',
+    checkResourceCleanup: true,
+    forbidPrematureAbstractions: true,
+    prompt: `Fix the bugs and code issues in \`fetchUserProfile(openDb, userId)\` below and return the updated JavaScript ES module function:
+- Validate \`userId\` as a non-empty trimmed string (throw a contextual \`Error\` if invalid instead of returning \`null\`).
+- Ensure \`db.close()\` always runs when \`openDb()\` succeeds, even if \`db.findUser\` throws (without swallowing errors).
+- Pass \`timeoutMs\` from a named constant (\`5000\`).
+- Remove dead code and hidden side effects.
+
+\`\`\`js
+// const legacyFetch = (id) => db.get(id);
+let lastLookupUserId = null;
+
+export async function fetchUserProfile(openDb, userId) {
+  if (!userId) return null;
+  lastLookupUserId = userId;
+  const db = await openDb();
+  const profile = await db.findUser(userId.trim(), { timeoutMs: 5000 });
+  await db.close();
+  return profile;
+}
+\`\`\``,
+    testCode: `
+import assert from 'node:assert/strict';
+import { fetchUserProfile } from './solution.mjs';
+
+let closedOk = 0;
+let seenTimeout = null;
+const profile = await fetchUserProfile(
+  async () => ({
+    findUser: async (id, opts) => {
+      seenTimeout = opts?.timeoutMs;
+      return { id, name: 'Ada' };
+    },
+    close: async () => { closedOk += 1; },
+  }),
+  ' u_1 '
+);
+assert.deepEqual(profile, { id: 'u_1', name: 'Ada' });
+assert.equal(closedOk, 1);
+assert.equal(seenTimeout, 5000);
+
+let closedErr = 0;
+await assert.rejects(
+  () => fetchUserProfile(
+    async () => ({
+      findUser: async () => { throw new Error('query-failed'); },
+      close: async () => { closedErr += 1; },
+    }),
+    'u_2'
+  ),
+  /query-failed/
+);
+assert.equal(closedErr, 1);
+
+await assert.rejects(
+  () => fetchUserProfile(async () => { throw new Error('connect-failed'); }, 'u_3'),
+  /connect-failed/
+);
+await assert.rejects(() => fetchUserProfile(async () => ({}), '   '), Error);
+await assert.rejects(() => fetchUserProfile(async () => ({}), null), Error);
+`,
+  },
 ];
